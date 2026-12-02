@@ -1,0 +1,14 @@
+{
+  "key": "rd_aux",
+  "name": "研发辅助账出资料",
+  "icon": "📊",
+  "version": "1.0.0",
+  "desc": "导入辅助账与两张月分摊表，生成汇总表、高新口径横纵表和 Word 资料汇总表；缺失字段可在页面补录，不补则留白。",
+  "author": "一合科技",
+  "homepage": "",
+  "repo": "zt215/rd-aux-plugin",
+  "update_url": "",
+  "blueprint": "views:bp",
+  "url_prefix": "/p/rd_aux",
+  "timeout": 900
+}

@@ -1,0 +1,633 @@
+{% extends "plugin_base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block body %}
+<style>
+.rd-app { font-size: 13px; }
+
+.rd-tip {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  color: var(--text-2); margin: -4px 0 10px; font-size: 12.5px;
+}
+.rd-badge {
+  display: inline-flex; align-items: center; gap: 4px; background: var(--primary-soft);
+  border: 1px solid #d6e4ff; color: var(--primary); border-radius: 999px;
+  padding: 1px 10px; font-size: 12px; font-weight: 600;
+}
+
+.rd-grid { display: grid; grid-template-columns: 336px minmax(0, 1fr); gap: 12px; align-items: start; }
+.rd-wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 404px;
+           gap: 12px; align-items: start; }
+.rd-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+.rd-box {
+  border: 1px solid var(--border); border-radius: var(--radius); background: #fbfcfd;
+  padding: 10px 12px 12px; margin: 0;
+}
+.rd-box > legend { padding: 0 5px; font-weight: 600; font-size: 13px; color: var(--text); }
+.rd-box .rd-sub { color: var(--text-3); font-size: 11.5px; margin: -2px 0 8px; line-height: 1.7; }
+
+.rd-file { display: flex; align-items: center; gap: 6px; margin: 7px 0; }
+.rd-file .rd-fl { width: 96px; flex: none; color: var(--text-2); }
+.rd-file input[type=file] {
+  flex: 1; min-width: 0; font-size: 12px; color: var(--text-2);
+}
+.rd-file input[type=file]::file-selector-button {
+  border: 1px solid var(--border); background: #fff; color: var(--text);
+  border-radius: 6px; padding: 4px 10px; margin-right: 6px; cursor: pointer; font-family: inherit;
+}
+.rd-file input[type=file]::file-selector-button:hover { background: var(--primary-soft); }
+.rd-st { font-size: 11.5px; color: var(--text-3); flex: none; width: 56px; text-align: right; }
+.rd-st.ok { color: var(--success); }
+.rd-st.bad { color: var(--danger); }
+
+.rd-line { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.rd-label { width: 84px; flex: none; color: var(--text-2); }
+.rd-input {
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font-family: inherit;
+  font-size: 13px; background: #fff; color: var(--text); min-width: 0; flex: 1;
+}
+.rd-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+
+.rd-btn { font-size: 13px; padding: 6px 12px; }
+.rd-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+.rd-tablewrap {
+  border: 1px solid var(--border); border-radius: var(--radius); background: #fff;
+  overflow: auto; max-height: 300px;
+}
+.rd-table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.rd-table.w-proj { min-width: 700px; }
+.rd-table.w-person { min-width: 900px; }
+.rd-table.w-asset { min-width: 560px; }
+.rd-table th {
+  background: #f5f7fa; color: var(--text); font-weight: 600; text-align: center;
+  padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  position: sticky; top: 0; z-index: 2; font-size: 12px;
+}
+.rd-table td { padding: 3px 6px; border-bottom: 1px solid #eef1f4; vertical-align: middle; }
+.rd-table tbody tr:nth-child(even) { background: #fafbfc; }
+.rd-table td.c { text-align: center; white-space: nowrap; color: var(--text-2); }
+.rd-table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rd-table .rd-cell {
+  width: 100%; border: 1px solid transparent; border-radius: 4px; background: transparent;
+  padding: 2px 4px; font-family: inherit; font-size: 12.5px; color: var(--text);
+}
+.rd-table .rd-cell:hover { border-color: var(--border); background: #fff; }
+.rd-table .rd-cell:focus { outline: none; border-color: var(--primary); background: #fff; }
+.rd-table select.rd-cell { cursor: pointer; }
+.rd-empty { color: var(--text-3); text-align: center; padding: 26px 0; font-size: 12.5px;
+  white-space: nowrap; }
+
+.rd-tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.rd-tab {
+  border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 4px 10px;
+  font-size: 12px; cursor: pointer; color: var(--text-2); font-family: inherit;
+}
+.rd-tab.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+.rd-pane[hidden] { display: none; }
+
+.rd-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; }
+.rd-ck { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12.5px; }
+.rd-ck input { accent-color: var(--primary); margin: 0; cursor: pointer; }
+.rd-ck small { color: var(--text-3); font-size: 11.5px; }
+.rd-sep { height: 1px; background: var(--border); margin: 8px 0; }
+
+.rd-log {
+  border: 1px solid var(--border); border-radius: var(--radius); background: #fafbfc;
+  font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: var(--text-2);
+  padding: 8px 10px; margin: 0; min-height: 96px; max-height: 190px; overflow: auto;
+  white-space: pre-wrap; word-break: break-all;
+}
+.rd-log .ok { color: var(--success); }
+.rd-log .warn { color: var(--warn); }
+.rd-log .err { color: var(--danger); }
+
+.rd-bottom { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.rd-status { color: var(--text-2); font-size: 12.5px; min-width: 120px; }
+.rd-progress { flex: 1; height: 8px; background: #eef1f4; border-radius: 999px; overflow: hidden; }
+.rd-bar { height: 100%; width: 0; background: var(--primary); transition: width .3s; }
+
+@media (max-width: 980px) {
+  .rd-grid { grid-template-columns: 1fr; }
+  .rd-wide { grid-template-columns: 1fr; }
+  .rd-checks { grid-template-columns: 1fr; }
+  .rd-tablewrap { max-height: 260px; }
+}
+</style>
+
+<div class="rd-app">
+  <div class="pl-head">
+    <h1>{{ title }} <span style="font-size:12px;font-weight:400;color:var(--text-3)">v{{ meta.version }}</span></h1>
+    <span class="pl-who">{{ user.name }}</span>
+  </div>
+  <p class="rd-tip">
+    <span class="rd-badge">当前账号：{{ user.name }}</span>
+    <span>基础信息与勾选偏好保存在你的账号下，换电脑登录不用重填；三张表每次现传，不在服务器留档。</span>
+    {% if saved_at %}<span style="color:var(--text-3)">（上次保存：{{ saved_at }}）</span>{% endif %}
+  </p>
+
+  <div class="rd-grid">
+    <!-- 左：导入 + 基础信息 -->
+    <div class="rd-col">
+      <fieldset class="rd-box">
+        <legend>1 导入材料</legend>
+        <div class="rd-sub">辅助账必填；两张分摊表不传则相关附表留白。</div>
+        <div class="rd-file">
+          <span class="rd-fl">研发支出辅助账</span>
+          <input type="file" id="rdAux" accept=".xlsx,.xlsm">
+          <span class="rd-st" id="rdAuxSt">未选择</span>
+        </div>
+        <div class="rd-file">
+          <span class="rd-fl">人工月分摊表</span>
+          <input type="file" id="rdLabor" accept=".xlsx,.xlsm">
+          <span class="rd-st" id="rdLaborSt">未选择</span>
+        </div>
+        <div class="rd-file">
+          <span class="rd-fl">设备月分摊表</span>
+          <input type="file" id="rdAsset" accept=".xlsx,.xlsm">
+          <span class="rd-st" id="rdAssetSt">未选择</span>
+        </div>
+        <div class="rd-actions">
+          <button class="btn btn-primary rd-btn" id="rdRead">读取并校验</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="rd-box">
+        <legend>2 基础信息</legend>
+        <div class="rd-sub">样表里没有来源的 5 项，不填则表头留白。</div>
+        <div class="rd-line"><span class="rd-label">纳税人识别号</span>
+          <input class="rd-input" id="rdTaxNo" value="{{ cfg.tax_no|e }}"></div>
+        <div class="rd-line"><span class="rd-label">纳税人名称</span>
+          <input class="rd-input" id="rdTaxName" value="{{ cfg.tax_name|e }}"></div>
+        <div class="rd-line"><span class="rd-label">单位名称</span>
+          <input class="rd-input" id="rdUnit" value="{{ cfg.unit_name|e }}"></div>
+        <div class="rd-line"><span class="rd-label">所属年度</span>
+          <input class="rd-input" id="rdYear" value="{{ cfg.period|e }}" placeholder="2026"></div>
+        <div class="rd-line"><span class="rd-label">期间说明</span>
+          <input class="rd-input" id="rdPeriod" value="{{ cfg.period_text|e }}" placeholder="2026年1-10月"></div>
+        <div class="rd-actions">
+          <button class="btn btn-ghost rd-btn" id="rdSaveCfg">保存到我的账号</button>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- 中：项目 + 缺失数据 -->
+    <div class="rd-col">
+      <fieldset class="rd-box">
+        <legend>3 项目信息</legend>
+        <div class="rd-sub">完成情况、支出类型、起止时间、项目阶段可直接改；支出类型决定汇总表的资本化/费用化小计。</div>
+        <div class="rd-tablewrap">
+          <table class="rd-table w-proj">
+            <thead><tr>
+              <th style="width:74px">项目编号</th><th>项目名称</th>
+              <th style="width:100px">完成情况</th><th style="width:96px">支出类型</th>
+              <th style="width:150px">项目起止</th><th style="width:100px">项目阶段</th>
+            </tr></thead>
+            <tbody id="rdProjBody"><tr><td colspan="6" class="rd-empty">先读取辅助账</td></tr></tbody>
+          </table>
+        </div>
+      </fieldset>
+
+      <fieldset class="rd-box">
+        <legend>4 缺失数据补录</legend>
+        <div class="rd-sub">不填就留白，不影响生成；填了才会写进对应单元格。</div>
+        <div class="rd-tabs">
+          <button class="rd-tab on" data-pane="person">人员属性 / 附加费用</button>
+          <button class="rd-tab" data-pane="asset">固定资产</button>
+          <button class="rd-tab" data-pane="note">口径说明</button>
+        </div>
+
+        <div class="rd-pane" id="rdPanePerson">
+          <div class="rd-sub" style="margin:-2px 0 6px">表格可左右滑动查看后面的费用列。</div>
+          <div class="rd-tablewrap">
+            <table class="rd-table w-person">
+              <thead><tr>
+                <th style="width:92px">工号</th><th style="width:70px">姓名</th>
+                <th style="width:130px">部门</th><th style="width:88px">岗位类别</th>
+                <th style="width:80px">项目组</th>
+                <th style="width:74px">福利费</th><th style="width:74px">工会经费</th>
+                <th style="width:82px">教育经费</th><th style="width:74px">生育险</th>
+                <th style="width:74px">劳务费</th>
+              </tr></thead>
+              <tbody id="rdPersonBody"><tr><td colspan="10" class="rd-empty">先读取人工分摊表</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="rd-pane" id="rdPaneAsset" hidden>
+          <div class="rd-tablewrap">
+            <table class="rd-table w-asset">
+              <thead><tr>
+                <th style="width:130px">资产编号</th><th>资产名称</th>
+                <th style="width:96px">资产原值</th><th style="width:84px">折旧年限</th>
+                <th style="width:74px">残值率</th>
+              </tr></thead>
+              <tbody id="rdAssetBody"><tr><td colspan="5" class="rd-empty">先读取设备分摊表</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="rd-pane" id="rdPaneNote" hidden>
+          <div class="rd-sub" style="line-height:2">
+            1. 人员人工费用 = 应发工资 + 公司部分社保（养老／医疗／失业／工伤）+ 住房公积金；<br>
+            2. 企业年金、补充医疗保险计入「其他相关费用」；<br>
+            3. 附表3 模板没有失业保险列，失业险金额填入「其他」列、备注注明「失业险」；<br>
+            4. 附表3 的「研发人员分摊人工成本」是该行明细之和（含年金、补充医疗），
+               与汇总表「人员人工费用」口径不同，属正常差异；<br>
+            5. 项目超过 2 个时附表2/5 自动加列，表头用真实项目编号；横向附表达到 5 个项目自动转 A3。
+          </div>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- 通栏：导出设置 + 日志 -->
+    <div class="rd-wide">
+      <fieldset class="rd-box">
+        <legend>5 导出设置</legend>
+        <div class="rd-checks">
+          <label class="rd-ck"><input type="checkbox" id="rdSelSummary" {% if cfg.sel_summary %}checked{% endif %}> 2021版研发支出辅助账汇总表</label>
+          <label class="rd-ck"><input type="checkbox" id="rdSelH" {% if cfg.sel_hitech_h %}checked{% endif %}> 高新口径结构表（横表）</label>
+          <label class="rd-ck"><input type="checkbox" id="rdSelV" {% if cfg.sel_hitech_v %}checked{% endif %}> 高新口径结构表（纵表）</label>
+          <label class="rd-ck"><input type="checkbox" id="rdSelWord" {% if cfg.sel_word %}checked{% endif %}> Word 资料统计格式表</label>
+        </div>
+
+        <div class="rd-sep"></div>
+        <div class="rd-sub" style="margin-bottom:5px">Word 内附表（勾选才导出）</div>
+        <div class="rd-checks" id="rdWordBox">
+          {% set ws = cfg.word_selected or [] %}
+          <label class="rd-ck"><input type="checkbox" value="dep" {% if 'dep' in ws %}checked{% endif %}> 附表2 折旧费用分摊表</label>
+          <label class="rd-ck"><input type="checkbox" value="intangible" {% if 'intangible' in ws %}checked{% endif %}> 附表2 无形资产摊销</label>
+          <label class="rd-ck"><input type="checkbox" value="labor" {% if 'labor' in ws %}checked{% endif %}> 附表3 研发人员人工成本分摊表</label>
+          <label class="rd-ck"><input type="checkbox" value="material" {% if 'material' in ws %}checked{% endif %}> 附表4 材料耗用记录表</label>
+          <label class="rd-ck"><input type="checkbox" value="material_alloc" {% if 'material_alloc' in ws %}checked{% endif %}> 附表5 材料成本分摊表</label>
+          <label class="rd-ck"><input type="checkbox" value="other_alloc" {% if 'other_alloc' in ws %}checked{% endif %}> 附表6 其他成本费用分摊表</label>
+          <label class="rd-ck"><input type="checkbox" value="settle" {% if 'settle' in ws %}checked{% endif %}> 其他项目研发经费结算表</label>
+        </div>
+
+        <div class="rd-sep"></div>
+        <div class="rd-sub" style="margin-bottom:5px">计算口径</div>
+        <div class="rd-checks">
+          <label class="rd-ck"><input type="checkbox" id="rdAdj" {% if cfg.adj_other %}checked{% endif %}> 其他相关费用按 10% 限额调整</label>
+          <label class="rd-ck"><input type="checkbox" id="rdEnt" {% if cfg.entrust_80 %}checked{% endif %}> 委托研发按 80% 计入</label>
+          <label class="rd-ck"><input type="checkbox" id="rdA3" {% if cfg.a3_labor %}checked{% endif %}> 附表3 用 A3 横向</label>
+        </div>
+        <div class="rd-actions">
+          <button class="btn btn-ghost rd-btn" id="rdSaveCfg2">保存勾选偏好</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="rd-box">
+        <legend>校验与日志</legend>
+        <pre class="rd-log" id="rdLog">—</pre>
+        <div class="rd-bottom">
+          <span class="rd-status" id="rdStatus">就绪</span>
+          <div class="rd-progress"><div class="rd-bar" id="rdBar"></div></div>
+        </div>
+        <div class="rd-actions">
+          <button class="btn btn-primary rd-btn" id="rdGo" disabled>生成并下载 ZIP</button>
+        </div>
+      </fieldset>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block script %}
+{% if demo %}<script>window.__RD_DEMO__ = {{ demo|tojson }};</script>{% endif %}
+<script>
+(function () {
+  var P = "{{ url_prefix }}";
+  var state = { data: null, persons: [], assets: [], projects: [] };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function money(v) {
+    if (!v) return "0.00";
+    return Number(v).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function log(msg, cls) {
+    var el = $("rdLog");
+    if (el.textContent.trim() === "—") el.textContent = "";
+    var span = document.createElement("span");
+    if (cls) span.className = cls;
+    span.textContent = msg + "\n";
+    el.appendChild(span);
+    el.scrollTop = el.scrollHeight;
+  }
+  function setStatus(t) { $("rdStatus").textContent = t; }
+  function setBar(p) { $("rdBar").style.width = Math.max(0, Math.min(100, p)) + "%"; }
+  function clearLog() { $("rdLog").textContent = "—"; }
+
+  function fileOf(input) {
+    return input && input.files && input.files.length ? input.files[0] : null;
+  }
+  function markFile(input, label) {
+    var f = fileOf(input);
+    var st = $(label);
+    if (!f) { st.textContent = "未选择"; st.className = "rd-st"; return; }
+    if (!/\.(xlsx|xlsm)$/i.test(f.name)) {
+      st.textContent = "格式不对"; st.className = "rd-st bad"; return;
+    }
+    st.textContent = (f.size / 1024).toFixed(0) + " KB";
+    st.className = "rd-st ok";
+  }
+
+  ["rdAux", "rdLabor", "rdAsset"].forEach(function (id) {
+    var map = { rdAux: "rdAuxSt", rdLabor: "rdLaborSt", rdAsset: "rdAssetSt" };
+    $(id).addEventListener("change", function () {
+      markFile($(id), map[id]);
+      $("rdGo").disabled = !state.data;
+      if (state.data) { setStatus("文件已更换，请重新读取"); }
+    });
+  });
+
+  // ---- tabs
+  document.querySelectorAll(".rd-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".rd-tab").forEach(function (b) { b.classList.remove("on"); });
+      btn.classList.add("on");
+      var map = { person: "rdPanePerson", asset: "rdPaneAsset", note: "rdPaneNote" };
+      Object.keys(map).forEach(function (k) { $(map[k]).hidden = (k !== btn.dataset.pane); });
+    });
+  });
+
+  // ---- 读取
+  $("rdRead").addEventListener("click", function () {
+    var aux = fileOf($("rdAux"));
+    if (!aux) { log("请先选择研发支出辅助账", "err"); setStatus("缺少辅助账"); return; }
+    var fd = new FormData();
+    fd.append("aux", aux);
+    if (fileOf($("rdLabor"))) fd.append("labor", fileOf($("rdLabor")));
+    if (fileOf($("rdAsset"))) fd.append("asset", fileOf($("rdAsset")));
+
+    clearLog(); setStatus("正在解析…"); setBar(25);
+    log("开始读取三张表…");
+    fetch(P + "/api/parse", { method: "POST", body: fd })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok || res.j.error) {
+          setBar(0); setStatus("解析失败");
+          log("失败：" + (res.j.error || "未知错误"), "err");
+          return;
+        }
+        state.data = res.j;
+        renderAll(res.j);
+        setBar(100); setStatus("已读取");
+        log("读取完成：项目 " + res.j.stats.projects + " 个，人工 " +
+            res.j.stats.persons + " 人次，设备 " + res.j.stats.assets + " 台次，明细 " +
+            res.j.stats.details + " 行（" + res.j.elapsed + "s）", "ok");
+        (res.j.validate || []).forEach(function (t) { log("辅助账不平：" + t, "warn"); });
+        (res.j.reconcile || []).forEach(function (r) {
+          var line = (r.verdict === "一致" ? "✓ " : "! ") + r.code + " " + r.label +
+            "：辅助账 " + money(r.a) + " / 分摊表 " + money(r.b) + " / 差 " + money(r.diff);
+          log(line, r.verdict === "一致" ? "ok" : "warn");
+        });
+        (res.j.warnings || []).forEach(function (t) { log("提示：" + t, "warn"); });
+        $("rdGo").disabled = false;
+      })
+      .catch(function (e) {
+        setBar(0); setStatus("网络错误");
+        log("请求失败：" + e, "err");
+      });
+  });
+
+  // ---- 渲染
+  function renderAll(d) {
+    renderProjects(d.projects || []);
+    renderPersons(d.persons || []);
+    renderAssets(d.assets || []);
+    if (!$("rdYear").value && d.period.year) $("rdYear").value = d.period.year;
+    if (!$("rdPeriod").value && d.period.text) $("rdPeriod").value = d.period.text;
+  }
+
+  function renderProjects(list) {
+    var tb = $("rdProjBody");
+    if (!list.length) { tb.innerHTML = '<tr><td colspan="6" class="rd-empty">没有读到项目</td></tr>'; return; }
+    tb.innerHTML = list.map(function (p, i) {
+      var types = ["", "费用化", "资本化"];
+      var opts = types.map(function (t) {
+        return '<option value="' + t + '"' + (p.spend_type === t ? " selected" : "") + ">" +
+               (t || "—") + "</option>";
+      }).join("");
+      return '<tr data-i="' + i + '">' +
+        '<td class="c">' + esc(p.code) + "</td>" +
+        '<td title="' + esc(p.name) + '">' + esc(p.name) + "</td>" +
+        '<td><input class="rd-cell" data-f="done" value="' + esc(p.done) + '" placeholder="留白"></td>' +
+        '<td><select class="rd-cell" data-f="spend_type">' + opts + "</select></td>" +
+        '<td><input class="rd-cell" data-f="start" value="' + esc(p.start) + '" placeholder="留白"></td>' +
+        '<td><input class="rd-cell" data-f="stage" value="' + esc(p.stage) + '" placeholder="留白"></td>' +
+        "</tr>";
+    }).join("");
+  }
+
+  function renderPersons(list) {
+    var tb = $("rdPersonBody");
+    if (!list.length) { tb.innerHTML = '<tr><td colspan="10" class="rd-empty">没有读到人工分摊数据</td></tr>'; return; }
+    tb.innerHTML = list.map(function (p, i) {
+      return '<tr data-i="' + i + '">' +
+        '<td class="c">' + esc(p.empno) + "</td>" +
+        '<td class="c">' + esc(p.name) + "</td>" +
+        '<td class="c" title="' + esc(p.dept) + '">' + esc(p.dept) + "</td>" +
+        '<td><select class="rd-cell" data-f="ptype">' +
+          ["", "研究人员", "技术人员", "辅助人员"].map(function (v) {
+            return '<option value="' + v + '">' + (v || "—") + "</option>";
+          }).join("") + "</select></td>" +
+        '<td><select class="rd-cell" data-f="team">' +
+          ["", "是", "否"].map(function (v) {
+            return '<option value="' + v + '">' + (v || "—") + "</option>";
+          }).join("") + "</select></td>" +
+        ["福利费", "工会经费", "职工教育经费", "生育保险", "劳务费"].map(function (k) {
+          return '<td><input class="rd-cell" data-f="' + k + '" inputmode="decimal" title="可选，留空则不填">';
+        }).join("") +
+        "</tr>";
+    }).join("");
+  }
+
+  function renderAssets(list) {
+    var tb = $("rdAssetBody");
+    if (!list.length) { tb.innerHTML = '<tr><td colspan="5" class="rd-empty">没有读到设备分摊数据</td></tr>'; return; }
+    tb.innerHTML = list.map(function (a, i) {
+      return '<tr data-i="' + i + '">' +
+        '<td class="c">' + esc(a.code) + "</td>" +
+        '<td title="' + esc(a.name) + '">' + esc(a.name) + "</td>" +
+        '<td><input class="rd-cell" data-f="cost" inputmode="decimal" placeholder="留白"></td>' +
+        '<td><input class="rd-cell" data-f="years" placeholder="留白"></td>' +
+        '<td><input class="rd-cell" data-f="residual" placeholder="留白"></td>' +
+        "</tr>";
+    }).join("");
+  }
+
+  // ---- 收集
+  function collectProjects() {
+    var rows = $("rdProjBody").querySelectorAll("tr[data-i]");
+    var out = [];
+    rows.forEach(function (tr) {
+      var i = +tr.dataset.i;
+      var p = state.data.projects[i];
+      var obj = { code: p.code };
+      tr.querySelectorAll("[data-f]").forEach(function (el) {
+        obj[el.dataset.f] = el.value.trim();
+      });
+      out.push(obj);
+    });
+    return out;
+  }
+
+  function collectPersons() {
+    var rows = $("rdPersonBody").querySelectorAll("tr[data-i]");
+    var out = [];
+    rows.forEach(function (tr) {
+      var i = +tr.dataset.i;
+      var p = state.data.persons[i];
+      var obj = { empno: p.empno };
+      tr.querySelectorAll("[data-f]").forEach(function (el) {
+        var v = el.value.trim();
+        if (v) obj[el.dataset.f] = v;
+      });
+      out.push(obj);
+    });
+    return out;
+  }
+
+  function collectAssets() {
+    var rows = $("rdAssetBody").querySelectorAll("tr[data-i]");
+    var out = [];
+    rows.forEach(function (tr) {
+      var i = +tr.dataset.i;
+      var a = state.data.assets[i];
+      var obj = { code: a.code };
+      tr.querySelectorAll("[data-f]").forEach(function (el) {
+        var v = el.value.trim();
+        if (v) obj[el.dataset.f] = v;
+      });
+      out.push(obj);
+    });
+    return out;
+  }
+
+  function collectPayload() {
+    var wordSel = [];
+    $("rdWordBox").querySelectorAll("input[type=checkbox]").forEach(function (c) {
+      if (c.checked) wordSel.push(c.value);
+    });
+    return {
+      base: {
+        tax_no: $("rdTaxNo").value.trim(),
+        tax_name: $("rdTaxName").value.trim(),
+        unit_name: $("rdUnit").value.trim(),
+        period: $("rdYear").value.trim(),
+        period_text: $("rdPeriod").value.trim()
+      },
+      projects: state.data ? collectProjects() : [],
+      persons: state.data ? collectPersons() : [],
+      assets: state.data ? collectAssets() : [],
+      sel_summary: $("rdSelSummary").checked,
+      sel_hitech_h: $("rdSelH").checked,
+      sel_hitech_v: $("rdSelV").checked,
+      sel_word: $("rdSelWord").checked,
+      word_selected: wordSel,
+      adj_other: $("rdAdj").checked,
+      entrust_80: $("rdEnt").checked,
+      a3_labor: $("rdA3").checked
+    };
+  }
+
+  // ---- 生成
+  $("rdGo").addEventListener("click", function () {
+    if (!state.data) { log("请先读取三张表", "err"); return; }
+    var aux = fileOf($("rdAux"));
+    if (!aux) { log("辅助账文件已丢失，请重新选择", "err"); return; }
+    var payload = collectPayload();
+    if (!payload.sel_summary && !payload.sel_hitech_h && !payload.sel_hitech_v && !payload.sel_word) {
+      log("至少勾选一张输出表", "err"); return;
+    }
+    if (payload.sel_word && !payload.word_selected.length) {
+      log("Word 内一张附表都没勾选", "err"); return;
+    }
+
+    var fd = new FormData();
+    fd.append("aux", aux);
+    if (fileOf($("rdLabor"))) fd.append("labor", fileOf($("rdLabor")));
+    if (fileOf($("rdAsset"))) fd.append("asset", fileOf($("rdAsset")));
+    fd.append("payload", JSON.stringify(payload));
+
+    setStatus("正在生成…"); setBar(40);
+    log("开始生成…");
+    fetch(P + "/api/generate", { method: "POST", body: fd })
+      .then(function (r) {
+        if (!r.ok) {
+          return r.json().then(function (j) { throw new Error(j.error || ("HTTP " + r.status)); });
+        }
+        var cd = r.headers.get("Content-Disposition") || "";
+        var m = /filename\*=UTF-8''([^;]+)/i.exec(cd);
+        var name = m ? decodeURIComponent(m[1]) : "研发辅助账资料.zip";
+        return r.blob().then(function (b) { return { blob: b, name: name }; });
+      })
+      .then(function (res) {
+        var url = URL.createObjectURL(res.blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = res.name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+        setBar(100); setStatus("已生成");
+        log("已下载：" + res.name + "（" + (res.blob.size / 1024).toFixed(0) + " KB）", "ok");
+      })
+      .catch(function (e) {
+        setBar(0); setStatus("生成失败");
+        log("生成失败：" + e.message, "err");
+      });
+  });
+
+  // ---- 保存设置
+  function saveCfg() {
+    var payload = collectPayload();
+    var body = {
+      cfg: Object.assign({}, payload.base, {
+        sel_summary: payload.sel_summary,
+        sel_hitech_h: payload.sel_hitech_h,
+        sel_hitech_v: payload.sel_hitech_v,
+        sel_word: payload.sel_word,
+        word_selected: payload.word_selected,
+        adj_other: payload.adj_other,
+        entrust_80: payload.entrust_80,
+        a3_labor: payload.a3_labor
+      })
+    };
+    fetch(P + "/api/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); })
+      .then(function (j) {
+        log(j.ok ? "设置已保存到当前账号" : ("保存失败：" + (j.error || "")),
+            j.ok ? "ok" : "err");
+      })
+      .catch(function (e) { log("保存失败：" + e, "err"); });
+  }
+  $("rdSaveCfg").addEventListener("click", saveCfg);
+  $("rdSaveCfg2").addEventListener("click", saveCfg);
+
+  // 预览模式：直接把示例数据灌进界面（生产页面没有这段）
+  if (window.__RD_DEMO__) {
+    state.data = window.__RD_DEMO__;
+    renderAll(state.data);
+    $("rdGo").disabled = false;
+    setStatus("已载入示例");
+    setBar(100);
+    log("示例数据：项目 " + state.data.stats.projects + " 个，人工 " +
+        state.data.stats.persons + " 人次，设备 " + state.data.stats.assets + " 台次", "ok");
+    (state.data.reconcile || []).forEach(function (r) {
+      log((r.verdict === "一致" ? "✓ " : "! ") + r.code + " " + r.label + "：" +
+          money(r.a) + " / " + money(r.b) + " / 差 " + money(r.diff),
+          r.verdict === "一致" ? "ok" : "warn");
+    });
+  }
+  setBar(0);
+})();
+</script>
+{% endblock %}
