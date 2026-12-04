@@ -36,7 +36,8 @@ REPO_DESC = "平台插件：研发辅助账出资料（辅助账+人工/设备�
 UA = "rd-aux-plugin-publisher"
 
 # 与 打包.py 一致：只收这些（开发脚本不进包）
-INCLUDE_FILES = ("plugin.json", "views.py", "store.py", "requirements.txt", "README.md")
+INCLUDE_FILES = ("plugin.json", "__init__.py", "views.py", "store.py",
+                 "requirements.txt", "README.md")
 INCLUDE_DIRS = ("core", "templates", "assets")
 EXCLUDE_EXT = {".pyc", ".pyo", ".log", ".tmp", ".bak"}
 
