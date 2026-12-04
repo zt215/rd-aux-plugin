@@ -16,6 +16,7 @@ from docx.shared import Cm, Pt
 from docx.table import Table
 from docx.text.paragraph import Paragraph
 
+from . import asset_sheet
 from .readers import classify_material
 
 BLOCK_DEF = [
@@ -28,7 +29,7 @@ BLOCK_DEF = [
     ("settle", "其他项目研发经费结算表", (42, 45), 6),
 ]
 SECT_BREAK_IDX = 41
-DEFAULT_SELECTED = ["dep", "labor", "material", "settle"]
+DEFAULT_SELECTED = ["dep", "labor", "material", "settle", "asset_list"]
 LANDSCAPE_KEYS = ("dep", "intangible", "labor", "material", "material_alloc", "other_alloc")
 ORDER = [b[0] for b in BLOCK_DEF]
 
@@ -702,6 +703,10 @@ def export_word(ds, cfg, template, out_path, selected, a3_labor=True):
         if el.getparent() is body:
             body.remove(el)
 
+    # ---- 追加《固定资产使用清单/工时记录表》（样表里没有，现画）
+    if "asset_list" in selected:
+        block_elems["asset_list"] = asset_sheet.append(doc, ds, cfg)
+
     # ---- 去掉各块自带的分页符，统一在节内重新分页
     for key in ORDER:
         if key not in selected:
@@ -730,6 +735,8 @@ def export_word(ds, cfg, template, out_path, selected, a3_labor=True):
     def props_of(key):
         if key == "settle":
             return "P"
+        if key == "asset_list":
+            return "A3L"          # 29 列（含 12 个月）只有 A3 横向放得下
         if key == "labor":
             return "A3L" if wide else "A4L"
         if big:
@@ -737,7 +744,8 @@ def export_word(ds, cfg, template, out_path, selected, a3_labor=True):
         return "A4L"
 
     groups = []
-    for key in ORDER:
+    scan = list(ORDER) + (["asset_list"] if "asset_list" in selected else [])
+    for key in scan:
         if key not in selected:
             continue
         pr = props_of(key)

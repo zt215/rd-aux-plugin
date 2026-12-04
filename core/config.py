@@ -13,7 +13,7 @@ BOOL_KEYS = ("adj_other", "entrust_80", "a3_labor",
 STR_KEYS = ("tax_no", "tax_name", "unit_name", "period", "period_text")
 
 WORD_ITEMS = ("dep", "intangible", "labor", "material",
-              "material_alloc", "other_alloc", "settle")
+              "material_alloc", "other_alloc", "settle", "asset_list")
 
 DEFAULTS: Dict[str, Any] = {
     "tax_no": "",
@@ -28,7 +28,7 @@ DEFAULTS: Dict[str, Any] = {
     "sel_hitech_h": True,
     "sel_hitech_v": True,
     "sel_word": True,
-    "word_selected": ["dep", "labor", "material", "settle"],
+    "word_selected": ["dep", "labor", "material", "settle", "asset_list"],
 }
 
 

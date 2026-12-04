@@ -259,7 +259,7 @@ def main() -> int:
         "persons": [{"empno": "82525020", "ptype": "研究人员", "team": "是", "福利费": "1200"}],
         "assets": [{"code": "001100000001", "cost": "9600000", "years": "10", "residual": "5%"}],
         "sel_summary": True, "sel_hitech_h": True, "sel_hitech_v": True, "sel_word": True,
-        "word_selected": ["dep", "labor", "material", "settle"],
+        "word_selected": ["dep", "labor", "material", "settle", "asset_list"],
         "adj_other": True, "entrust_80": True, "a3_labor": True,
     }
     r = c.post(P + "/api/generate", content_type="multipart/form-data",
@@ -286,12 +286,20 @@ def main() -> int:
 
         from docx import Document
         doc = Document(io.BytesIO(z.read([n for n in names if n.endswith(".docx")][0])))
-        # 4 个页块，但「其他项目研发经费结算表」按项目克隆 → 2 个项目 = 5 张表
-        check("Word 表数符合预期（含结算表按项目克隆）", len(doc.tables) == 5, len(doc.tables))
+        # 4 个页块 + 资产清单；结算表按项目克隆 → 2 个项目时共 6 张表
+        check("Word 表数符合预期（含结算表克隆与资产清单）", len(doc.tables) == 6, len(doc.tables))
         check("附表2 资产原值已写入", doc.tables[0].rows[5].cells[3].text.strip() == "9600000.00",
               doc.tables[0].rows[5].cells[3].text)
         check("附表2 折旧年限已写入", doc.tables[0].rows[5].cells[4].text.strip() == "10",
               doc.tables[0].rows[5].cells[4].text)
+
+        last = doc.tables[-1]
+        heads = [last.cell(0, i).text for i in range(3)]
+        check("资产使用清单：29 列", len(last.columns) == 29, len(last.columns))
+        check("资产使用清单：表头正确", heads == ["序号", "研发项目编号", "研发项目名称"], heads)
+        months = [last.cell(1, 14 + i).text for i in range(12)]
+        check("资产使用清单：1-12 月", months[0] == "1月" and months[-1] == "12月", months)
+        check("资产使用清单：合计行有值", last.cell(2, 0).text == "合计", last.cell(2, 0).text)
 
     print("\n[4] 设置按账号隔离")
     r = c.post(P + "/api/config", json={"cfg": {"unit_name": "甲的单位", "a3_labor": False,

@@ -99,6 +99,8 @@ class AssetMonth:
     dep: float
     ratio: dict = field(default_factory=dict)
     alloc: dict = field(default_factory=dict)
+    hours: dict = field(default_factory=dict)     # 各项目研发工时
+    std_hours: float = 0.0                        # 研发工时合计（当月）
 
 
 @dataclass
@@ -389,6 +391,8 @@ def read_asset(path):
             warns.append(f"「{ws.title}」未识别到设备或分摊列，已跳过")
             continue
 
+        c_std = next(iter(_pick(paths, "研发工时合计")), None)
+        hour_col = {code: col for code, col in _codes(paths, "研发工时")}
         ratio_col, alloc_col = {}, {}
         for code in codes:
             h = [c for c in _pick(paths, "研发占比", code) if "折旧分摊" not in paths[c]]
@@ -418,6 +422,10 @@ def read_asset(path):
                     a.ratio[code] = round(_num(ws.cell(r, ratio_col[code]).value), 8)
                 if code in alloc_col:
                     a.alloc[code] = round(_num(ws.cell(r, alloc_col[code]).value), 2)
+                if code in hour_col:
+                    a.hours[code] = round(_num(ws.cell(r, hour_col[code]).value), 2)
+            if c_std:
+                a.std_hours = round(_num(ws.cell(r, c_std).value), 2)
             if a.dep or a.alloc:
                 assets.append(a)
     wb.close()
