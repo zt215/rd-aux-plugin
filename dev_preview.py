@@ -11,7 +11,7 @@ import types
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))
 
 
 class FakeDB:
@@ -104,7 +104,7 @@ def release_db():
 setattr(sys.modules["__main__"], "release_db", release_db)
 
 from flask import Flask  # noqa: E402
-import views  # noqa: E402
+from rd_aux import views  # noqa: E402
 
 app = Flask(__name__, template_folder=os.path.join(HERE, "templates"))
 app.secret_key = "preview"

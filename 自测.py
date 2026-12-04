@@ -19,7 +19,7 @@ import types
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))   # 按包导入，core/store 不撞名
 
 FAIL = []
 SAMPLES = os.path.join(os.path.dirname(HERE), "样例")
@@ -164,7 +164,7 @@ def _sample(name):
 def main() -> int:
     try:
         from flask import Flask
-        import views
+        from rd_aux import views
     except Exception as e:  # noqa: BLE001
         print("导入失败：%s: %s" % (type(e).__name__, e))
         print("先装依赖：pip install flask openpyxl python-docx")

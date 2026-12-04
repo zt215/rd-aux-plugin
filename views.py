@@ -22,12 +22,14 @@ from datetime import datetime
 from flask import (Blueprint, jsonify, make_response, render_template, request,
                    send_file)
 
-import store
-from auth import current_user, login_required
+from auth import current_user, login_required      # 平台根目录提供，必须绝对导入
 
-from core import config as cfgmod
-from core import pipeline
-from core.readers import build_dataset
+# 包内一律相对导入：平台按 plugins/<key>.views 加载，多个插件都有 core/、store.py，
+# 用 `import core` 会命中别的插件已缓存的模块（页面 500：core.config 没有 apply_overrides）。
+from . import store
+from .core import config as cfgmod
+from .core import pipeline
+from .core.readers import build_dataset
 
 KEY = "rd_aux"
 URL_PREFIX = "/p/rd_aux"
