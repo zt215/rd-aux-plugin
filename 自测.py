@@ -212,6 +212,43 @@ def main() -> int:
     check("自动识别期间", (d.get("period") or {}).get("text", "").startswith("2026"),
           (d.get("period") or {}).get("text"))
 
+    print("\n[2b] 单 sheet 多项目（分摊表工具生成的排版）")
+    from datetime import datetime as _dt
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "sheet1"
+    heads = ["人员人工费用", "直接投入费用", "折旧费用", "无形资产摊销",
+             "新产品设计费等", "其他相关费用"]
+    row = 1
+    for i, code in enumerate(("RD91", "RD92"), start=1):
+        ws.cell(row, 1, "2021版研发支出辅助账")
+        ws.cell(row + 1, 1, "项目编号："); ws.cell(row + 1, 2, code)
+        ws.cell(row + 1, 4, "项目名称："); ws.cell(row + 1, 5, "测试项目%d" % i)
+        ws.cell(row + 1, 8, "完成情况："); ws.cell(row + 1, 9, "已完成")
+        ws.cell(row + 1, 10, "支出类型："); ws.cell(row + 1, 11, "费用化")
+        ws.cell(row + 2, 5, "会计凭证记载金额"); ws.cell(row + 2, 6, "税法规定的归集金额")
+        for j, h in enumerate(heads):
+            ws.cell(row + 3, 7 + j, h)
+        ws.cell(row + 4, 1, _dt(2026, 1, 31)); ws.cell(row + 4, 4, "1月计提工资")
+        ws.cell(row + 4, 5, 100.0); ws.cell(row + 4, 6, 100.0); ws.cell(row + 4, 7, 100.0)
+        ws.cell(row + 5, 1, "合计金额"); ws.cell(row + 5, 5, 100.0)
+        ws.cell(row + 5, 6, 100.0); ws.cell(row + 5, 7, 100.0)
+        row += 7
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    r = c.post(P + "/api/parse", content_type="multipart/form-data",
+               data={"aux": (buf, "one_sheet.xlsx")})
+    d1 = r.get_json() or {}
+    projs = d1.get("projects") or []
+    check("一个 sheet 认出 2 个项目", len(projs) == 2, [p0.get("code") for p0 in projs])
+    check("项目编号正确", [p0.get("code") for p0 in projs] == ["RD91", "RD92"], projs)
+    check("支出类型读到", (projs[0].get("spend_type") if projs else "") == "费用化", projs)
+    check("金额按块取到", [round(p0.get("total") or 0, 2) for p0 in projs] == [100.0, 100.0],
+          [p0.get("total") for p0 in projs])
+
     print("\n[3] 生成 ZIP")
     payload = {
         "base": {"tax_no": "91150104MA13N1CF92", "tax_name": "内蒙古旭丰农业科技有限公司",
