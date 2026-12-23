@@ -3,7 +3,9 @@
 
 {% block body %}
 <style>
-.rd-app { font-size: 13px; }
+/* 平台 plugin_base 用 .pl-wrap 把内容限宽 880px 居中；本页是三栏工作台，必须撑满 iframe */
+.pl-wrap { max-width: none !important; padding: 14px 18px 28px !important; }
+.rd-app { font-size: 13px; max-width: 1680px; margin: 0 auto; }
 
 .rd-tip {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -108,11 +110,15 @@
 .rd-progress { flex: 1; height: 8px; background: #eef1f4; border-radius: 999px; overflow: hidden; }
 .rd-bar { height: 100%; width: 0; background: var(--primary); transition: width .3s; }
 
-@media (max-width: 980px) {
+@media (max-width: 1120px) {
   .rd-grid { grid-template-columns: 1fr; }
   .rd-wide { grid-template-columns: 1fr; }
   .rd-checks { grid-template-columns: 1fr; }
   .rd-tablewrap { max-height: 260px; }
+}
+@media (max-width: 720px) {
+  .pl-wrap { padding: 10px 10px 22px !important; }
+  .rd-grid { gap: 10px; }
 }
 </style>
 
